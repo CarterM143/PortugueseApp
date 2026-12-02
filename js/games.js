@@ -12,6 +12,7 @@ export const GAMES = [
   { id: 'blitz', emoji: '⚡', title: 'Blitz', desc: 'Match Portuguese to English. 60 seconds, combos for streaks.' },
   { id: 'ear', emoji: '👂', title: 'Ear rush', desc: 'Hear a word, pick the meaning. 60 seconds.' },
   { id: 'numbers', emoji: '🔢', title: 'Números', desc: 'Hear numbers, prices and phone numbers. Type the digits.' },
+  { id: 'verbs', emoji: '🔤', title: 'Verbos', desc: 'Conjugation games: pick the form, type it, or hear who it is.', href: '#/verbs/play' },
 ];
 
 const NUMBER_MODES = [
@@ -36,7 +37,7 @@ function gameWords(state) {
   return started.length >= 8 ? started : UNITS[0].items.slice(0, 16);
 }
 
-function shuffle(a) {
+export function shuffle(a) {
   const x = a.slice();
   for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; }
   return x;
@@ -60,10 +61,10 @@ function distinctWords(pool, n) {
 export function renderGames(app, d) {
   app.innerHTML = `<a class="back" href="#/home">‹ Home</a><h1>Games 🎮</h1>
     <p class="muted">Quick rounds with the words you've started. Beat your best!</p>
-    ${GAMES.map((g) => `<a class="card game-card" href="#/games/${g.id}">
+    ${GAMES.map((g) => `<a class="card game-card" href="${g.href || `#/games/${g.id}`}">
       <span class="game-emoji">${g.emoji}</span>
       <span><b>${esc(g.title)}</b><span class="muted small block">${esc(g.desc)}</span></span>
-      ${g.id !== 'numbers' ? `<span class="best">🏆 ${best(d.state, g.id)}</span>` : ''}</a>`).join('')}`;
+      ${!['numbers', 'verbs'].includes(g.id) ? `<span class="best">🏆 ${best(d.state, g.id)}</span>` : ''}</a>`).join('')}`;
 }
 
 export function renderGame(app, id, mode, d) {
@@ -76,16 +77,16 @@ export function renderGame(app, id, mode, d) {
 
 // ---------------- shared bits ----------------
 
-function hud(title) {
+export function hud(title, back = '#/games') {
   return `<div class="game-top">
-      <a class="icon-btn close" href="#/games" aria-label="Back">‹</a>
+      <a class="icon-btn close" href="${back}" aria-label="Back">‹</a>
       <b>${esc(title)}</b>
       <span class="game-hud"><span data-out="combo"></span> <span data-out="score">0</span> · <span data-out="time">${GAME_SECONDS}</span>s</span>
     </div>
     <div class="timer"><div data-out="bar"></div></div>`;
 }
 
-function makeClock(app, seconds, onEnd) {
+export function makeClock(app, seconds, onEnd) {
   const t0 = Date.now();
   const bar = app.querySelector('[data-out="bar"]');
   const time = app.querySelector('[data-out="time"]');
@@ -99,7 +100,7 @@ function makeClock(app, seconds, onEnd) {
 }
 
 /** Score with combos: each correct answer in a row raises the multiplier (max ×5). */
-function scorer(app) {
+export function scorer(app) {
   const s = { score: 0, combo: 0, right: 0, wrong: 0 };
   const show = () => {
     app.querySelector('[data-out="score"]').textContent = s.score;
@@ -112,7 +113,7 @@ function scorer(app) {
   };
 }
 
-async function gameOver(app, d, gameKey, s, againHref, extra = '') {
+export async function gameOver(app, d, gameKey, s, againHref, extra = '', back = '#/games') {
   const stats = d.state.stats;
   stats.games ||= {};
   const prev = stats.games[gameKey] || 0;
@@ -127,7 +128,7 @@ async function gameOver(app, d, gameKey, s, againHref, extra = '') {
       <p class="big-num">${s.score}</p>
       <p class="muted">${s.right} right · ${s.wrong} missed${prev && !isBest ? ` · best ${prev}` : ''}</p>
       ${extra}
-      <div class="row center-row"><a class="btn primary" href="${againHref}" data-act="again">Play again</a><a class="btn" href="#/games">Games</a></div>
+      <div class="row center-row"><a class="btn primary" href="${againHref}" data-act="again">Play again</a><a class="btn" href="${back}">${back === '#/games' ? 'Games' : 'Back'}</a></div>
     </section>`;
   app.querySelector('[data-act="again"]').addEventListener('click', (e) => { e.preventDefault(); d.rerender(); });
 }

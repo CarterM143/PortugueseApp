@@ -432,3 +432,39 @@ textarea.code { width: 100%; word-break: break-all; }
 .countdown { text-align: center; }
 .countdown .big-num { font-size: 3.4rem; }
 .scen-head .row { margin-top: 6px; }
+
+/* verbs */
+.seg { display: flex; gap: 4px; padding: 4px; background: var(--border); border-radius: 12px; margin: 8px 0 4px; }
+.seg button { flex: 1; font: inherit; font-size: 0.9rem; font-weight: 600; padding: 8px 6px; border: 0; border-radius: 9px;
+  background: transparent; color: var(--muted); cursor: pointer; }
+.seg button.on { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+.verb-tiles { grid-template-columns: 1fr 1fr; }
+.verb-list { padding: 4px 14px; }
+.verb-row { display: grid; grid-template-columns: 1fr auto; column-gap: 10px; align-items: center; padding: 10px 0;
+  border-bottom: 1px solid var(--border); text-decoration: none; color: var(--text); }
+.verb-row:last-child { border-bottom: none; }
+.verb-row .pt { font-size: 1.08rem; }
+.verb-row .en { grid-column: 1; color: var(--muted); font-size: 0.9rem; }
+.verb-row .chip { grid-column: 2; grid-row: 1 / span 2; }
+.verb-head { display: flex; align-items: center; gap: 10px; }
+.verb-head h1 { margin-bottom: 0; }
+.lead { font-size: 1.15rem; margin: 4px 0; }
+.hint { background: var(--accent-soft); border-radius: 10px; padding: 10px 12px; font-size: 0.95rem; }
+.example { display: flex; gap: 10px; align-items: center; }
+.verb-table { width: 100%; }
+.verb-table tr { cursor: pointer; }
+.verb-table td.form { font-size: 1.15rem; }
+.verb-table td:last-child { text-align: right; width: 1%; }
+.verb-table .small-play { width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; }
+.verb-table .form b, .endings td { color: var(--accent); }
+b.irr { color: var(--close); background: var(--close-soft); padding: 0 4px; border-radius: 5px; }
+.endings td:first-child { color: var(--text); }
+.verb-eq { font-size: 1.15rem; text-align: center; }
+.verb-q { text-align: center; padding: 8px 0; }
+.verb-q-main { font-size: 1.7rem; margin: 10px 0 4px; }
+.verb-q-form { font-size: 1.8rem; font-weight: 700; margin: 8px 0 0; }
+.checks { display: grid; gap: 8px; }
+.checks label { display: flex; align-items: center; gap: 8px; }
+.checks input { width: 20px; height: 20px; accent-color: var(--accent); }
+.accent-keys { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.accent-keys .tile { min-width: 40px; min-height: 40px; padding: 6px 10px; }

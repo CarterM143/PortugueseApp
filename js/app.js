@@ -10,6 +10,7 @@ import { renderReveal, renderCapture, setShared, daysUntil } from './extras.js';
 import { renderNovela } from './novela.js';
 import { renderWalk } from './walk.js';
 import { renderGames, renderGame } from './games.js';
+import { renderVerbs } from './verbs.js';
 import { runSync, checkToken } from './sync.js';
 import { renderStats } from './stats.js';
 import { levelOf } from './content.js';
@@ -111,14 +112,15 @@ function talkDeps() {
 }
 
 function route() {
-  const [view, arg, arg2] = location.hash.replace(/^#\/?/, '').split('/');
+  const [view, arg, arg2, arg3] = location.hash.replace(/^#\/?/, '').split('/');
   activeCapture?.cancel();
   activeCapture = null;
   talkCleanup?.();
   talkCleanup = null;
   stopSpeaking();
   window.scrollTo(0, 0);
-  const immersive = view === 'session' || (view === 'talk' && !!arg) || (view === 'games' && !!arg && (arg !== 'numbers' || !!arg2));
+  const immersive = view === 'session' || (view === 'talk' && !!arg) || (view === 'games' && !!arg && (arg !== 'numbers' || !!arg2))
+    || (view === 'verbs' && arg === 'play' && !!arg2);
   nav.hidden = immersive;
   nav.querySelectorAll('a').forEach((a) => a.classList.toggle('active', a.getAttribute('href') === `#/${view || 'home'}`));
   const d = talkDeps();
@@ -133,6 +135,7 @@ function route() {
     case 'novela': talkCleanup = renderNovela(app, arg, d); return;
     case 'walk': talkCleanup = renderWalk(app, d); return;
     case 'games': talkCleanup = arg ? renderGame(app, arg, arg2, d) : renderGames(app, d); return;
+    case 'verbs': talkCleanup = renderVerbs(app, arg, arg2, arg3, d); return;
     case 'stats': return renderStats(app, { state, store, say, ICON });
     case 'units': return renderUnits();
     case 'unit': return renderUnit(arg);
@@ -212,6 +215,7 @@ function tilesHtml() {
     <a href="#/novela"><span>📖</span>Novela</a>
     <a href="#/walk"><span>🎧</span>Walk</a>
     <a href="#/games"><span>🎮</span>Games</a>
+    <a href="#/verbs"><span>🔤</span>Verbs</a>
     <a href="#/reveal"><span>💍</span>${reveal}</a>
   </nav>`;
 }
@@ -523,6 +527,8 @@ function renderUnits() {
       <div class="unit-info"><h3>Ear training</h3><p class="muted small">Sound pairs and word stress · ${earStarted}/${EAR.length} started</p></div></a>
     <a class="card unit-card" href="#/unit/her"><div class="unit-n">💍</div>
       <div class="unit-info"><h3>${esc(HER.title)}</h3><p class="muted small">${esc(HER.subtitle)} · ${herStarted}/${HER.items.length} started${state.settings.herPack ? '' : ' · off (turn on in Reveal Day)'}</p></div></a>
+    <a class="card unit-card" href="#/verbs"><div class="unit-n">🔤</div>
+      <div class="unit-info"><h3>Verbos</h3><p class="muted small">Every verb in one place: endings, full tables, games</p></div></a>
     <a class="card unit-card" href="#/capture"><div class="unit-n">✍️</div>
       <div class="unit-info"><h3>Your words</h3><p class="muted small">Words you added yourself · ${MINE.length}</p></div></a>
     <p class="muted small">New items are introduced in order. Your daily session picks them up automatically.</p>`;
